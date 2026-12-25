@@ -34,6 +34,10 @@ jobs:
         run: npm install
       - name: Validate changed files
         if: steps.files.outputs.any_changed == 'true'
+        env:
+          FILES: ${{ steps.files.outputs.all_changed_files }}
         run: |
-          npm run playlist:lint -- ${{ steps.files.outputs.all_changed_files }}
-          npm run playlist:validate -- --log-level=error ${{ steps.files.outputs.all_changed_files }}
+          # Split on spaces only: file names come from the pull request and must not run as commands.
+          set -f
+          npm run playlist:lint -- $FILES
+          npm run playlist:validate -- --log-level=error $FILES
